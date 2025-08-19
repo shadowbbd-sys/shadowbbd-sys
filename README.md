@@ -1,5 +1,6 @@
-## Hi there 👋
-
+### About Me                                                
+  #Just exploring github as of now,
+  more exciting things coming soon.....
 <!--
 **shadowbbd-sys/shadowbbd-sys** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
 
