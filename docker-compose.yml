@@ -1,6 +1,44 @@
 version: '3.9'
 
 services:
+  # Java + Maven Development Environment
+  java-maven-dev:
+    image: amazonlinux:2023
+    container_name: java-maven-dev
+    volumes:
+      - ./projects:/workspace
+      - maven-repo:/root/.m2
+    working_dir: /workspace
+    ports:
+      - "3000:3000"  # For Java apps
+      - "5005:5005"  # For Java debug
+    stdin_open: true
+    tty: true
+    mem_limit: 1g
+    command: >
+      sh -c "
+      dnf update -y &&
+      dnf install -y java-21-amazon-corretto-devel tar gzip which findutils curl &&
+      curl -o /tmp/maven.tar.gz https://archive.apache.org/dist/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.tar.gz &&
+      tar -xzf /tmp/maven.tar.gz -C /opt &&
+      ln -s /opt/apache-maven-3.9.9 /opt/maven &&
+      rm /tmp/maven.tar.gz &&
+      echo 'export JAVA_HOME=/usr/lib/jvm/java-21-amazon-corretto' >> /root/.bashrc &&
+      echo 'export M2_HOME=/opt/maven' >> /root/.bashrc &&
+      echo 'export MAVEN_HOME=/opt/maven' >> /root/.bashrc &&
+      echo 'export PATH=\$MAVEN_HOME/bin:\$JAVA_HOME/bin:\$PATH' >> /root/.bashrc &&
+      . /root/.bashrc &&
+      echo 'Java version:' && java -version &&
+      echo 'Maven version:' && mvn -version &&
+      tail -f /dev/null
+      "
+    environment:
+      - JAVA_HOME=/usr/lib/jvm/java-21-amazon-corretto
+      - M2_HOME=/opt/maven
+      - MAVEN_HOME=/opt/maven
+      - PATH=/opt/maven/bin:/usr/lib/jvm/java-21-amazon-corretto/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    restart: unless-stopped
+
   # Nexus Repository
   nexus:
     image: sonatype/nexus3:latest
@@ -84,3 +122,4 @@ volumes:
   nexus-data:
   sonar-db-data:
   jenkins-data:
+  maven-repo:
